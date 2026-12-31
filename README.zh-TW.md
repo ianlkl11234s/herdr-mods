@@ -27,6 +27,14 @@
 
 介面預設是英文。在 block 的 props 加 `"lang": "zh-TW"` 會顯示繁體中文。
 
+## 怎麼做到的
+
+- **游泳交給 app：** 每一格都重畫太浪費。[`sea.js`](aquarium/mods/aquarium/sea.js) 只決定每隻海龜要去哪、花多久，移動的動畫由 Herdr 播放。有東西在變化時，計時器每 2 秒看一次，否則每 10 秒一次。
+- **鯊魚的距離代表你讓它等多久：** 過了 1、3、6、10 分鐘會越靠越近。[`main.js`](aquarium/mods/aquarium/main.js) 會存下每個狀態開始的時間，重新載入也不會從頭算。
+- **分辨重開機和 `/exit`：** 兩種情況終端機裡都沒有 Claude Code 了。[`bar.js`](agent-restore/mods/agent-restore/bar.js) 比對終端機 shell 的程序編號，換了代表終端機被復原過。這個判斷規則沿用 [VladTemp27/herdr-mods](https://github.com/VladTemp27/herdr-mods)。
+- **重組啟動指令：** [`core.js`](agent-restore/mods/agent-restore/core.js) 保留你原本的啟動參數，拿掉會指向別的 session 的參數和第一句提示，再加上 `--resume`，舊任務就不會重送一次。
+- **打字前先檢查：** 同一個 session 不能在別處執行中。[`core.js`](agent-restore/mods/agent-restore/core.js) 除了看程序編號，還比對程序啟動時間。終端機也必須是閒置的 shell（這項檢查改寫自 VladTemp27/herdr-mods）。
+
 ## 安裝前請先知道
 
 - **agent-restore 只支援 macOS。**
